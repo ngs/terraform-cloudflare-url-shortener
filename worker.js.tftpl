@@ -1,0 +1,23 @@
+const LINKS = ${links_json};
+const ROOT_URL = ${root_url_json};
+const REDIRECT_STATUS = ${redirect_status};
+
+const notFound = () =>
+  new Response("Not Found\n", {
+    status: 404,
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });
+
+export default {
+  async fetch(request) {
+    const { pathname } = new URL(request.url);
+    const slug = decodeURIComponent(pathname).replace(/^\/+|\/+$/g, "");
+    if (slug === "") {
+      return ROOT_URL ? Response.redirect(ROOT_URL, 302) : notFound();
+    }
+    if (Object.hasOwn(LINKS, slug)) {
+      return Response.redirect(LINKS[slug], REDIRECT_STATUS);
+    }
+    return notFound();
+  },
+};
